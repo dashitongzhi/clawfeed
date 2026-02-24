@@ -3,6 +3,9 @@
   "version": "0.7.0",
   "description": "AI-powered news digest tool \u2014 generates structured summaries from Twitter/RSS feeds",
   "type": "module",
+  "engines": {
+    "node": ">=20 <23"
+  },
   "scripts": {
     "start": "node src/server.mjs",
     "dev": "node --watch src/server.mjs",
