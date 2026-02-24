@@ -1,0 +1,45 @@
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: '17 1 * * *' # daily 01:17 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Add upstream
+        run: |
+          git remote add upstream https://github.com/kevinho/clawfeed.git || true
+          git fetch upstream
+
+      - name: Merge upstream/main (prepare working tree)
+        run: |
+          git checkout main
+          git reset --hard origin/main
+          git merge --ff-only upstream/main || (echo "Upstream has diverged; leaving for manual resolution" && exit 0)
+
+      - name: Create PR to sync upstream/main
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: sync upstream/main"
+          title: "chore: sync upstream/main"
+          body: |
+            Automated sync from upstream kevinho/clawfeed (main).
+          branch: "bot/sync-upstream"
+          base: "main"
+          labels: "maintenance"
+          delete-branch: true
+          author: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+          committer: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
